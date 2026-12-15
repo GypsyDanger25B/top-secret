@@ -29,6 +29,8 @@ h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px}
 .hint{font-size:14px;color:#a9c9b8;margin:0}
 .bits{position:absolute;inset:0;pointer-events:none}
+#wrap{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#wrap.gone{transition:opacity .5s;opacity:0;pointer-events:none}
 .bits span{position:absolute;left:50%;top:55%;width:12px;height:18px;border-radius:2px}
 #intel{display:grid;justify-items:center;gap:28px}
 .memo{position:relative;width:min(100%,560px);background:linear-gradient(170deg,var(--paper),var(--paper2));color:var(--ink);font:16px/1.6 "Special Elite","Courier New",monospace;padding:22px clamp(18px,5vw,34px) 26px;border-radius:4px;box-shadow:0 1px 0 #fff8 inset,0 24px 50px #0008,0 6px 0 #c8b58a}
@@ -61,34 +63,27 @@ h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin
 
 
 <section id="gift" class="band">
-  <h1>Shake it hard</h1>
+  <h1 id="title">Scratch it off</h1>
   <div class="stage">
-    <button id="box" aria-label="Present. Shake your phone hard to open it.">
+    <button id="box" aria-label="Box. Shake your phone hard to open it.">
       <svg viewBox="0 0 300 300" aria-hidden="true">
         <ellipse cx="150" cy="276" rx="112" ry="14" fill="#06180f" opacity=".55"/>
         <g id="body">
-          <rect x="52" y="130" width="196" height="140" rx="6" fill="#d62828"/>
-          <rect x="190" y="130" width="58" height="140" rx="6" fill="#9e1b1b"/>
-          <rect x="52" y="130" width="196" height="10" fill="#7a1212" opacity=".55"/>
-          <rect x="134" y="130" width="32" height="140" fill="#f2c14e"/>
-          <rect x="155" y="130" width="11" height="140" fill="#c9952a"/>
-          <path d="M60 160 l14 -8 M88 210 l14 -8 M70 245 l14 -8 M210 180 l14 -8 M216 236 l14 -8" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+          <rect x="52" y="130" width="196" height="140" rx="4" fill="#c99a5e"/>
+          <rect x="190" y="130" width="58" height="140" rx="4" fill="#a97a42"/>
+          <rect x="52" y="130" width="196" height="10" fill="#8a5f2e" opacity=".45"/>
+          <path d="M70 252 h40 M70 260 h26" stroke="#7a522a" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+          <text x="150" y="214" text-anchor="middle" font-family="Stardos Stencil, Impact, sans-serif" font-size="30" font-weight="700" fill="#7a2a1e" opacity=".75">FRAGILE</text>
         </g>
         <g id="lid">
-          <rect x="40" y="96" width="220" height="40" rx="6" fill="#e63b3b"/>
-          <rect x="196" y="96" width="64" height="40" rx="6" fill="#b11f1f"/>
-          <rect x="40" y="96" width="220" height="6" rx="3" fill="#ff8a8a" opacity=".6"/>
-          <rect x="132" y="96" width="36" height="40" fill="#f2c14e"/>
-          <rect x="156" y="96" width="12" height="40" fill="#c9952a"/>
-          <path d="M150 96 C118 52 72 58 86 86 C94 100 130 98 150 96Z" fill="#f2c14e"/>
-          <path d="M150 96 C182 52 228 58 214 86 C206 100 170 98 150 96Z" fill="#e0ab36"/>
-          <path d="M150 96 C126 70 100 70 102 84" fill="none" stroke="#c9952a" stroke-width="4" stroke-linecap="round"/>
-          <path d="M150 96 C174 70 200 70 198 84" fill="none" stroke="#a87a1c" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="150" cy="94" r="12" fill="#c9952a"/>
-          <circle cx="146" cy="90" r="4" fill="#ffe39a"/>
+          <rect x="40" y="96" width="220" height="40" rx="4" fill="#d8aa6c"/>
+          <rect x="196" y="96" width="64" height="40" rx="4" fill="#b8884d"/>
+          <rect x="40" y="96" width="220" height="5" rx="2" fill="#efcf9c" opacity=".7"/>
+          <rect x="132" y="96" width="36" height="44" fill="#e9d3a6" opacity=".85"/>
         </g>
       </svg>
     </button>
+    <canvas id="wrap" aria-label="Wrapping paper. Scratch it off."></canvas>
     <div class="bits" id="bits"></div>
   </div>
   <div class="meter" role="progressbar" aria-label="Shake power" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div>
@@ -142,7 +137,7 @@ const $ = id => document.getElementById(id);
 const box = $("box"), bar = $("bar"), meterEl = bar.parentElement, hint = $("hint"), bits = $("bits");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let power = 0, done = false, last = performance.now(), askedMotion = false, lastJolt = 0, motionOn = false;
-let noSensor = false;
+let noSensor = false, phase = "scratch";
 
 function setPower(p){
   power = Math.max(0, Math.min(100, p));
@@ -150,7 +145,7 @@ function setPower(p){
   meterEl.setAttribute("aria-valuenow", Math.round(power));
 }
 function jolt(add){
-  if (done) return;
+  if (done || phase !== "shake") return;
   setPower(power + add);
   const a = 4 + power / 7;
   if (!still) box.animate([
@@ -165,7 +160,7 @@ function jolt(add){
 }
 function tick(now){
   const dt = (now - last) / 1000; last = now;
-  if (!done && power > 0) setPower(power - dt * 22);
+  if (!done && phase === "shake" && power > 0) setPower(power - dt * 22);
   if (!done) requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
@@ -174,6 +169,7 @@ function onMotion(e){
   const a = e.acceleration, g = e.accelerationIncludingGravity || {};
   const m = (a && a.x != null) ? Math.hypot(a.x, a.y||0, a.z||0) : Math.abs(Math.hypot(g.x||0, g.y||0, g.z||0) - 9.8);
   motionOn = true;
+  if (phase !== "shake") return;
   const now = performance.now();
   if (m > 13 && now - lastJolt > 120){ lastJolt = now; jolt(Math.min(14, 5 + m / 3)); }
 }
@@ -191,6 +187,68 @@ function askMotion(){
     else { askedMotion = true; noMotion(); }
   } catch(e){ noMotion(); }
 }
+// Wrapping paper: drawn on a canvas over the plain box, scratched away with a finger.
+const wrap = $("wrap"), wctx = wrap.getContext("2d");
+let total = 0, moves = 0, lastPt = null, scratching = false;
+const BRUSH = 15;
+const shapes = [[40,96,220,40],[52,130,196,140]];
+function drawWrap(){
+  const r = wrap.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  wrap.width = Math.round(r.width * dpr); wrap.height = Math.round(r.height * dpr);
+  const k = wrap.width / 300;
+  wctx.setTransform(k,0,0,k,0,0);
+  wctx.globalCompositeOperation = "source-over";
+  wctx.save();
+  wctx.beginPath(); shapes.forEach(([x,y,w,h]) => wctx.rect(x-2,y-2,w+4,h+4));
+  wctx.clip();
+  const g = wctx.createLinearGradient(40,96,260,270); g.addColorStop(0,"#e63b3b"); g.addColorStop(1,"#a91d1d");
+  wctx.fillStyle = g; wctx.fillRect(0,0,300,300);
+  wctx.strokeStyle = "rgba(242,193,78,.55)"; wctx.lineWidth = 6;
+  for (let i = -300; i < 600; i += 26){ wctx.beginPath(); wctx.moveTo(i,0); wctx.lineTo(i+300,300); wctx.stroke(); }
+  wctx.fillStyle = "rgba(255,255,255,.85)";
+  for (let y = 104; y < 280; y += 22) for (let x = 48 + (y % 44 ? 11 : 0); x < 260; x += 22){ wctx.beginPath(); wctx.arc(x,y,2.6,0,7); wctx.fill(); }
+  wctx.fillStyle = "rgba(0,0,0,.18)"; wctx.fillRect(196,96,64,180);
+  wctx.fillStyle = "#f2c14e"; wctx.fillRect(132,90,36,190); wctx.fillRect(40,186,220,26);
+  wctx.fillStyle = "#c9952a"; wctx.fillRect(156,90,12,190); wctx.fillRect(40,203,220,9);
+  wctx.restore();
+  wctx.fillStyle = "#f2c14e"; wctx.fill(new Path2D("M150 96 C118 52 72 58 86 86 C94 100 130 98 150 96Z"));
+  wctx.fillStyle = "#e0ab36"; wctx.fill(new Path2D("M150 96 C182 52 228 58 214 86 C206 100 170 98 150 96Z"));
+  wctx.fillStyle = "#c9952a"; wctx.beginPath(); wctx.arc(150,94,12,0,7); wctx.fill();
+  wctx.fillStyle = "#ffe39a"; wctx.beginPath(); wctx.arc(146,90,4,0,7); wctx.fill();
+  total = opaque();
+  wrap.classList.remove("gone");
+}
+function opaque(){
+  const d = wctx.getImageData(0,0,wrap.width,wrap.height).data; let n = 0;
+  for (let i = 3; i < d.length; i += 16) if (d[i] > 40) n++;
+  return n;
+}
+function pt(e){ const r = wrap.getBoundingClientRect(); return [(e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 300 / r.height]; }
+function scratchTo(p){
+  wctx.globalCompositeOperation = "destination-out";
+  wctx.lineCap = "round"; wctx.lineJoin = "round"; wctx.lineWidth = BRUSH * 2;
+  wctx.beginPath(); wctx.moveTo(...(lastPt || p)); wctx.lineTo(...p); wctx.stroke();
+  lastPt = p;
+  if (++moves % 10 === 0) {
+    const left = opaque() / (total || 1);
+    setPower((1 - left) / 0.9 * 100);
+    if (left < 0.1) unwrapped();
+  }
+}
+function unwrapped(){
+  if (phase !== "scratch") return;
+  phase = "shake"; scratching = false; lastPt = null;
+  wrap.classList.add("gone");
+  $("title").textContent = "Shake it hard";
+  setPower(0);
+  try { navigator.vibrate && navigator.vibrate(60); } catch(e){}
+}
+wrap.addEventListener("pointerdown", e => { if (phase !== "scratch") return; scratching = true; lastPt = null; try { wrap.setPointerCapture(e.pointerId); } catch(_){} scratchTo(pt(e)); });
+wrap.addEventListener("pointermove", e => { if (scratching) scratchTo(pt(e)); });
+["pointerup","pointercancel","pointerleave"].forEach(t => wrap.addEventListener(t, () => { scratching = false; lastPt = null; }));
+drawWrap();
+let rz; addEventListener("resize", () => { if (phase === "scratch") { clearTimeout(rz); rz = setTimeout(drawWrap, 150); } });
+
 // Some phones (iPhones) only let a page feel shaking after one touch. Any touch asks; taps only count if the phone has no shake sensor or says no.
 addEventListener("pointerdown", askMotion);
 box.addEventListener("click", () => { askMotion(); if (noSensor && !motionOn) jolt(11); });
@@ -276,7 +334,7 @@ $("again").addEventListener("click", () => {
   document.getElementById("lid").getAnimations().forEach(a => a.cancel());
   document.getElementById("body").getAnimations().forEach(a => a.cancel());
   $("intel").hidden = true; $("gift").hidden = false;
-  done = false; setPower(0);
+  done = false; setPower(0); phase = "scratch"; $("title").textContent = "Scratch it off"; moves = 0; drawWrap();
   last = performance.now(); requestAnimationFrame(tick);
   scrollTo(0, 0);
 });
