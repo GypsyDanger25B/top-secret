@@ -18,7 +18,7 @@ html{overflow-x:clip}
 body{margin:0;background:#111a44;color:var(--snow);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .band{padding-block:clamp(24px,5vh,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 #gift{min-height:100%;display:grid;place-items:center;text-align:center;align-content:center;gap:14px;user-select:none}
-h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin:0;color:var(--snow)}
+h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin:0;color:var(--snow);min-height:1.05em}
 .sub{margin:0;color:#cfe3d6;font-size:16px}
 .stage{position:relative;width:min(74vw,300px);aspect-ratio:1;margin-block:6px}
 #box{all:unset;cursor:pointer;display:block;width:100%;height:100%;transform-origin:50% 88%;touch-action:manipulation}
@@ -82,7 +82,7 @@ h1{text-shadow:0 2px 12px #000a}
 
 
 <section id="gift" class="band">
-  <h1 id="title">Scratch it off</h1>
+  <h1 id="title"></h1>
   <div class="stage">
     <button id="box" aria-label="Box. Shake your phone hard to open it.">
       <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -596,7 +596,7 @@ $("again").addEventListener("click", () => {
   document.getElementById("lid").getAnimations().forEach(a => a.cancel());
   document.getElementById("body").getAnimations().forEach(a => a.cancel());
   $("intel").hidden = true; $("gift").hidden = false;
-  done = false; setPower(0); phase = "scratch"; $("title").textContent = "Scratch it off"; moves = 0; drawWrap();
+  done = false; setPower(0); phase = "scratch"; $("title").textContent = ""; moves = 0; drawWrap();
   last = performance.now(); requestAnimationFrame(tick);
   scrollTo(0, 0);
 });
