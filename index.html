@@ -60,6 +60,7 @@ h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin
 .btn:focus-visible,.again:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .declass{background:var(--stamp);color:#fff;font:700 22px/1 "Stardos Stencil",Impact,sans-serif;letter-spacing:.08em;min-height:54px;padding:0 32px;border-radius:8px;box-shadow:0 6px 18px #0009;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
+.reclass{animation:none}
 .redeem{text-align:center;margin:0;color:#e8eefc;font-size:15px;background:#0b0f2ae0;padding:8px 16px;border-radius:99px}
 .redeem a{color:var(--gold)}
 .sample{font-size:13px;color:#e8eefc;margin:-16px 0 0;text-align:center;background:#0b0f2ae0;padding:6px 14px;border-radius:99px}
@@ -149,7 +150,7 @@ h1{text-shadow:0 2px 12px #000a}
   </div>
   <p class="redeem" id="redeem" hidden></p>
   <p class="sample" id="sampleNote" hidden>Sample code, not a real card.</p>
-  <button class="again" id="back" hidden>Read the memo again</button>
+  <button class="btn declass reclass" id="back" hidden>Reclassify</button>
 </section>
 
 <script>
