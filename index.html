@@ -55,6 +55,7 @@ h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin
 .amt{font:800 clamp(44px,12vw,60px)/1 Archivo,sans-serif;color:var(--gold)}
 .lbl{font-size:15px;color:#c8d1dc}
 .code{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.code a.btn{flex:1 1 auto}
 .code output{font:700 clamp(17px,4.6vw,21px)/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:#ffffff14;border:1px dashed #ffffff55;border-radius:10px;padding:12px;flex:1 1 auto;text-align:center;user-select:all}
 .btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:0 18px;font:700 16px Archivo,sans-serif;cursor:pointer;background:var(--gold);color:#2a1d00;text-decoration:none;display:inline-grid;place-items:center}
 .btn:focus-visible,.again:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -406,7 +407,7 @@ try {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h) { const v = atob(h).trim(); if (/^https:\/\//.test(v)) { GIFT.link = v; GIFT.code = ""; } else if (v) GIFT.code = v; GIFT.sample = false; }
 } catch(e){}
-const REDEEM = "https://www.amazon.com/redeem";
+const REDEEM = "https://www.amazon.com/gc/redeem";
 
 const $ = id => document.getElementById(id);
 const box = $("box"), bar = $("bar"), meterEl = bar.parentElement, hint = $("hint"), bits = $("bits");
@@ -552,7 +553,7 @@ function burst(){
 function fill(){
   const code = $("code"), row = $("codeRow"), red = $("redeem");
   if (GIFT.link && /^https:\/\//.test(GIFT.link)) {
-    row.textContent = "";
+    code.hidden = true; $("copy").hidden = true;
     const a = document.createElement("a");
     a.className = "btn"; a.href = GIFT.link; a.textContent = "Open your gift card"; a.rel = "noopener";
     row.append(a);
@@ -561,7 +562,7 @@ function fill(){
     code.textContent = GIFT.code;
     red.textContent = "Redeem it at ";
     const a = document.createElement("a");
-    a.href = REDEEM; a.textContent = "amazon.com/redeem"; a.rel = "noopener";
+    a.href = REDEEM; a.textContent = "amazon.com/gc/redeem"; a.rel = "noopener";
     red.append(a);
   }
 }
@@ -606,7 +607,7 @@ async function reveal(){
 function showCard(){
   $("memo").hidden = true; $("declass").hidden = true;
   $("intel").classList.add("final"); scrollTo(0, 0);
-  $("card").hidden = false; $("redeem").hidden = false; $("sampleNote").hidden = !GIFT.sample; $("back").hidden = false;
+  $("card").hidden = false; $("redeem").hidden = !$("redeem").textContent; $("sampleNote").hidden = !GIFT.sample; $("back").hidden = false;
   if (!still) {
     $("card").animate([{transform:"translateY(60px) scale(.9)", opacity:0},{transform:"none", opacity:1}], {duration:650, easing:"cubic-bezier(.2,.8,.3,1)"});
     $("redeem").animate([{opacity:0},{opacity:1}], {duration:600, delay:400, fill:"backwards"});
