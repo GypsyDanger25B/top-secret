@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f3b2e">
+<meta name="theme-color" content="#070b22">
 <title>Merry Christmas, sir</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&family=Permanent+Marker&family=Special+Elite&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 html,body{height:100%}
 html{overflow-x:clip}
 [hidden]{display:none!important}
-body{margin:0;background:#0b2733;color:var(--snow);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#111a44;color:var(--snow);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .band{padding-block:clamp(24px,5vh,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 #gift{min-height:100%;display:grid;place-items:center;text-align:center;align-content:center;gap:14px;user-select:none}
 h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin:0;color:var(--snow)}
@@ -25,7 +25,7 @@ h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin
 #box:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:12px}
 #box svg{width:100%;height:100%;overflow:visible;display:block}
 #lid{transform-box:fill-box;transform-origin:50% 100%}
-.meter{width:min(74vw,300px);height:14px;border-radius:99px;background:#0a2a20;box-shadow:inset 0 0 0 2px #2c6b53;overflow:hidden}
+.meter{width:min(74vw,300px);height:14px;border-radius:99px;background:#0b0f2a;box-shadow:inset 0 0 0 2px #f2c14e88,0 2px 10px #0008;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px}
 .hint{font-size:14px;color:#a9c9b8;margin:0}
 .bits{position:absolute;inset:0;pointer-events:none}
@@ -56,25 +56,28 @@ h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin
 .sample{font-size:13px;color:#a9c9b8;margin:-16px 0 0;text-align:center}
 .again{all:unset;cursor:pointer;color:#a9c9b8;font-size:14px;text-decoration:underline;padding:12px}
 .hide{opacity:0}
-#scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(90% 50% at 50% 38%,#16485a 0,transparent 70%),linear-gradient(#06131f 0%,#0b2733 50%,#0f3b2e 100%)}
+#scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(60% 40% at 78% 12%,#3a4a8a55 0,transparent 70%),linear-gradient(#070b22 0%,#111a44 45%,#2a2f66 75%,#3e3a72 100%)}
 #scene svg,#snow{position:absolute;left:0;width:100%;display:block}
-#sky{top:0;height:70%}
-#ground{bottom:0;height:42%;overflow:visible}
-#lights{top:0;height:84px}
+#sky{top:0;height:100%}
+#ground{bottom:0;height:44%;overflow:visible}
+#deco{top:0;height:230px}
 #snow{top:0;height:100%}
 .tw{animation:tw 1.4s ease-in-out infinite alternate}
 .tw2{animation:tw 2.1s ease-in-out infinite alternate-reverse}
+.slow{animation:tw 3.2s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.3}to{opacity:1}}
+.swing{animation:swing 3.6s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 h1{text-shadow:0 2px 12px #000a}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="scene" aria-hidden="true">
-  <svg id="sky" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice"></svg>
-  <svg id="ground" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice"></svg>
+  <svg id="sky"></svg>
+  <svg id="ground"></svg>
   <canvas id="snow"></canvas>
-  <svg id="lights"></svg>
+  <svg id="deco"></svg>
 </div>
 
 
@@ -139,61 +142,237 @@ h1{text-shadow:0 2px 12px #000a}
 
 <script>
 {
-// Christmas scene: stars, snowy hills, decorated trees, string lights, falling snow.
-const R = (a, b) => a + Math.random() * (b - a);
-const bulbs = ["#ff3b3b","#ffd23f","#3bd16f","#4fa8ff","#ff8a3b","#ff5fd2"];
-document.getElementById("sky").innerHTML = Array.from({length:70}, (_, i) =>
-  `<circle cx="${R(0,400).toFixed(1)}" cy="${R(0,230).toFixed(1)}" r="${R(.4,1.3).toFixed(2)}" fill="#fff" class="${i%3?'tw2':'tw'}" style="animation-delay:${R(0,2).toFixed(2)}s" opacity=".8"/>`).join("") +
-  `<circle cx="330" cy="60" r="22" fill="#f4f1e2"/>`;
-function tree(x, base, h, seed){
-  const w = h * .62, tiers = 4; let out = `<rect x="${x-h*.05}" y="${base-h*.1}" width="${h*.1}" height="${h*.12}" fill="#5a3a22"/>`;
-  for (let t = 0; t < tiers; t++){
-    const top = base - h + t * h * .2, bot = base - h * .08 - (tiers - 1 - t) * h * .15, hw = w * (.32 + t * .2) / 2 + w * .12;
-    out += `<path d="M${x} ${top} L${x+hw} ${bot} Q${x} ${bot+h*.06} ${x-hw} ${bot}Z" fill="#14633f"/>`;
-    out += `<path d="M${x} ${top} L${x+hw} ${bot} Q${x+hw*.5} ${bot+h*.04} ${x} ${bot+h*.05}Z" fill="#0d4a2f"/>`;
-    out += `<path d="M${x-hw*.8} ${bot-2} Q${x} ${bot+h*.03} ${x+hw*.8} ${bot-2}" stroke="#e9eef2" stroke-width="2.2" fill="none" opacity=".85"/>`;
-    out += `<path d="M${x-hw*.55} ${top+(bot-top)*.55} Q${x} ${top+(bot-top)*.75} ${x+hw*.55} ${top+(bot-top)*.5}" stroke="#f2c14e" stroke-width="1.6" fill="none"/>`;
-    for (let k = 0; k < 3 + t; k++){
-      const f = (k + .5) / (3 + t), yy = top + (bot - top) * R(.45, .9), xx = x + (f * 2 - 1) * hw * ((yy - top) / (bot - top)) * .9;
-      const c = bulbs[(k + t + seed) % bulbs.length];
-      out += `<circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${(h*.022).toFixed(1)}" fill="${c}" class="${(k+t)%2?'tw':'tw2'}" style="animation-delay:${R(0,1.5).toFixed(2)}s"/>`;
+// Christmas scene: night sky and moon, pine garland with bows, hanging glass ornaments,
+// string lights, snowy village with lit windows, decorated trees, snow drifts, falling snow.
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const R = (a, b) => a + rnd() * (b - a);
+const pick = a => a[Math.floor(rnd() * a.length)];
+const bulbs = ["#ff4040","#ffd23f","#46e07c","#5fb4ff","#ff9a3b","#ff6be0"];
+const defs = `<defs>
+  <radialGradient id="gRed" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".35" stop-color="#e01e2b"/><stop offset="1" stop-color="#5e0610"/></radialGradient>
+  <radialGradient id="gGold" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff3c4"/><stop offset=".35" stop-color="#e8b53a"/><stop offset="1" stop-color="#6b4a08"/></radialGradient>
+  <radialGradient id="gSilver" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#b9c4d6"/><stop offset="1" stop-color="#3c465a"/></radialGradient>
+  <radialGradient id="gBlue" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#bfe3ff"/><stop offset=".4" stop-color="#2f6fd6"/><stop offset="1" stop-color="#0b1f55"/></radialGradient>
+  <radialGradient id="gGreen" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#c6ffd8"/><stop offset=".4" stop-color="#1f9a52"/><stop offset="1" stop-color="#063a1d"/></radialGradient>
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc861" stop-opacity=".7"/><stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a4a"/><stop offset="1" stop-color="#9b0d18"/></linearGradient>
+  <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d6f2"/></linearGradient>
+</defs>`;
+const balls = ["gRed","gGold","gSilver","gBlue","gGreen","gRed","gGold"];
+const f1 = n => n.toFixed(1);
+
+function star(x, y, r, inner){ let d = ""; for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, q = i % 2 ? r*inner : r; d += (i ? "L" : "M") + f1(x + Math.cos(a)*q) + " " + f1(y + Math.sin(a)*q); } return d + "Z"; }
+
+function drawSky(W, H){
+  let o = defs;
+  for (let i = 0; i < Math.round(W * H / 4500); i++){
+    const r = R(.4, 1.5), x = R(0, W), y = R(0, H * .62);
+    o += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r.toFixed(2)}" fill="#fff" opacity="${R(.4,1).toFixed(2)}" class="${i%3?'tw2':'tw'}" style="animation-delay:${R(0,3).toFixed(2)}s"/>`;
+    if (r > 1.3 && i % 4 === 0) o += `<path d="${star(x, y, 4.5, .18)}" fill="#fff" class="slow" style="animation-delay:${R(0,3).toFixed(2)}s"/>`;
+  }
+  const mx = W * .8, my = Math.min(140, H * .16), mr = Math.max(26, Math.min(48, W * .07));
+  o += `<circle cx="${mx}" cy="${my}" r="${mr*3.2}" fill="url(#glow)" opacity=".35"/>`;
+  o += `<circle cx="${mx}" cy="${my}" r="${mr}" fill="#fbf6e4"/>`;
+  o += `<circle cx="${mx - mr*.3}" cy="${my - mr*.2}" r="${mr*.18}" fill="#e7dfc4"/><circle cx="${mx + mr*.25}" cy="${my + mr*.3}" r="${mr*.12}" fill="#e7dfc4"/><circle cx="${mx + mr*.35}" cy="${my - mr*.35}" r="${mr*.08}" fill="#e7dfc4"/>`;
+  return o;
+}
+
+function garlandPts(W, y0, sag, swags){
+  const pts = [], hooks = [];
+  for (let s = 0; s < swags; s++){
+    const x1 = -20 + (W + 40) * s / swags, x2 = -20 + (W + 40) * (s + 1) / swags;
+    hooks.push(x1);
+    for (let t = 0; t <= 1.0001; t += 3 / (x2 - x1)){
+      pts.push([x1 + (x2 - x1) * t, y0 + sag * 4 * t * (1 - t)]);
     }
   }
-  const sy = base - h - h * .02, sr = h * .07;
-  out += `<path d="${Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?sr*.45:sr;return (i?'L':'M')+(x+Math.cos(a)*r).toFixed(1)+' '+(sy+Math.sin(a)*r).toFixed(1)}).join('')}Z" fill="#ffd23f" class="tw" style="animation-duration:2.4s"/>`;
-  return out;
+  hooks.push(W + 20);
+  return {pts, hooks};
 }
-document.getElementById("ground").innerHTML =
-  `<path d="M-900 200 Q-450 170 0 210 Q90 170 200 196 T400 178 Q800 150 1300 190 V300 H-900Z" fill="#cfdde6"/>` +
-  tree(330, 214, 150, 2) + tree(72, 226, 170, 0) + tree(392, 236, 90, 4) + tree(10, 250, 80, 1) +
-  `<path d="M-900 240 Q-450 214 0 236 Q110 206 220 230 T400 220 Q800 200 1300 236 V300 H-900Z" fill="#eef4f7"/>` +
-  `<path d="M-900 268 Q-450 252 0 270 Q140 250 260 268 T400 262 Q800 248 1300 266 V300 H-900Z" fill="#ffffff"/>`;
-function fitGround(){ const g = document.getElementById("ground"), r = g.getBoundingClientRect(); g.setAttribute("preserveAspectRatio", r.width / r.height > 4/3 ? "xMidYMax meet" : "xMidYMax slice"); }
-fitGround();
-function drawLights(){
-  const W = innerWidth, el = document.getElementById("lights");
-  el.setAttribute("viewBox", `0 0 ${W} 84`);
-  let out = "";
-  [[-10, 6, W + 10, 6, 48], [-10, 22, W + 10, 14, 70]].forEach(([x1, y1, x2, y2, sag], strand) => {
-    const cx = W / 2, cy = Math.max(y1, y2) + sag;
-    out += `<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" stroke="#123" stroke-width="2" fill="none"/>`;
-    const n = Math.max(8, Math.round(W / 46));
-    for (let i = 1; i < n; i++){
-      const t = i / n, x = (1-t)*(1-t)*x1 + 2*(1-t)*t*cx + t*t*x2, y = (1-t)*(1-t)*y1 + 2*(1-t)*t*cy + t*t*y2;
-      const c = bulbs[(i + strand * 3) % bulbs.length], d = R(0, 1.4).toFixed(2), cl = (i + strand) % 2 ? "tw" : "tw2";
-      out += `<circle cx="${x.toFixed(1)}" cy="${(y+9).toFixed(1)}" r="11" fill="${c}" opacity=".22" class="${cl}" style="animation-delay:${d}s"/>`;
-      out += `<rect x="${(x-2.5).toFixed(1)}" y="${(y-1).toFixed(1)}" width="5" height="5" fill="#2b3a40"/>`;
-      out += `<ellipse cx="${x.toFixed(1)}" cy="${(y+9).toFixed(1)}" rx="4.5" ry="6.5" fill="${c}" class="${cl}" style="animation-delay:${d}s"/>`;
+
+function drawDeco(W){
+  const H = 230;
+  let o = defs, back = "", mid = "", front = "";
+  const swags = Math.max(3, Math.round(W / 220)), sag = 38, y0 = 10;
+  const {pts, hooks} = garlandPts(W, y0, sag, swags);
+  // hanging glass ornaments, behind the garland
+  const nOrn = Math.round(W / 34);
+  for (let i = 0; i < nOrn; i++){
+    const x = (i + .5) * W / nOrn + R(-8, 8);
+    const sw = Math.floor((x + 20) / ((W + 40) / swags)), x1 = -20 + (W + 40) * sw / swags, x2 = x1 + (W + 40) / swags, t = Math.min(1, Math.max(0, (x - x1) / (x2 - x1)));
+    const top = y0 + sag * 4 * t * (1 - t) + 4;
+    const centre = Math.abs(x - W / 2) < W * .26;
+    const len = centre ? R(8, 34) : R(26, 120), r = centre ? R(7, 11) : R(9, 17);
+    const g = pick(balls), cy = top + len + r;
+    let orn = `<line x1="${f1(x)}" y1="${f1(top)}" x2="${f1(x)}" y2="${f1(cy - r - 4)}" stroke="#d9b45a" stroke-width="1"/>`;
+    orn += `<rect x="${f1(x - r*.28)}" y="${f1(cy - r - 5)}" width="${f1(r*.56)}" height="6" rx="1.5" fill="#c9a24a"/>`;
+    if (i % 3 === 1) orn += `<path d="${star(x, cy, r*1.25, .42)}" fill="url(#gGold)"/>`;
+    else {
+      orn += `<circle cx="${f1(x)}" cy="${f1(cy)}" r="${f1(r)}" fill="url(#${g})"/>`;
+      orn += `<path d="M${f1(x - r*.92)} ${f1(cy - r*.15)} Q${f1(x)} ${f1(cy + r*.25)} ${f1(x + r*.92)} ${f1(cy - r*.15)}" stroke="#fff" stroke-opacity=".45" stroke-width="${f1(r*.16)}" fill="none"/>`;
+      orn += `<ellipse cx="${f1(x - r*.35)}" cy="${f1(cy - r*.4)}" rx="${f1(r*.22)}" ry="${f1(r*.14)}" fill="#fff" opacity=".85"/>`;
     }
+    back += `<g class="swing" style="transform-origin:${f1(x)}px ${f1(top)}px;animation-delay:-${R(0,3.6).toFixed(2)}s;animation-duration:${R(3,4.6).toFixed(2)}s">${orn}</g>`;
+  }
+  // pine garland: thousands of needles along the swags
+  const greens = ["#0b3a22","#10502e","#17673a","#1f7f47","#2a9354"];
+  for (let layer = 0; layer < 3; layer++){
+    let d = "";
+    const col = greens[layer + (layer ? 1 : 0)], len = [17, 14, 10][layer], step = 1 + layer;
+    for (let i = 0; i < pts.length; i += step){
+      const [x, y] = pts[i];
+      for (let k = 0; k < 3; k++){
+        const a = R(0, Math.PI * 2), l = R(len * .5, len);
+        d += `M${f1(x)} ${f1(y + R(-3, 3))}l${f1(Math.cos(a)*l)} ${f1(Math.sin(a)*l*.75)}`;
+      }
+    }
+    mid += `<path d="${d}" stroke="${col}" stroke-width="${[3, 2.4, 1.8][layer]}" stroke-linecap="round" fill="none"/>`;
+  }
+  // frosting on the needles, berries, pine cones
+  let frost = "";
+  for (let i = 0; i < pts.length; i += 7){ const [x, y] = pts[i]; frost += `M${f1(x + R(-8,8))} ${f1(y + R(-7,2))}l${f1(R(-5,5))} ${f1(R(-2,2))}`; }
+  mid += `<path d="${frost}" stroke="#eef4ff" stroke-width="2" stroke-linecap="round" opacity=".55" fill="none"/>`;
+  for (let i = 9; i < pts.length; i += 46){
+    const [x, y] = pts[i];
+    if (i % 92 < 46) for (let k = 0; k < 3; k++) mid += `<circle cx="${f1(x + R(-6,6))}" cy="${f1(y + R(-2,8))}" r="3.4" fill="#d8172b"/><circle cx="${f1(x + R(-6,6))}" cy="${f1(y + R(-2,8))}" r="1.1" fill="#ff9a9a"/>`;
+    else mid += `<ellipse cx="${f1(x)}" cy="${f1(y + 10)}" rx="5" ry="8" fill="#6b4423"/><path d="M${f1(x-4)} ${f1(y+6)}h8M${f1(x-5)} ${f1(y+10)}h10M${f1(x-4)} ${f1(y+14)}h8" stroke="#3e2512" stroke-width="1.2"/>`;
+  }
+  // string lights woven through the garland
+  for (let i = 4; i < pts.length; i += 15){
+    const [x, y] = pts[i], c = bulbs[(i / 15 | 0) % bulbs.length], cy = y + R(4, 10), dl = R(0, 1.6).toFixed(2), cl = i % 2 ? "tw" : "tw2";
+    front += `<circle cx="${f1(x)}" cy="${f1(cy + 4)}" r="13" fill="${c}" opacity=".25" class="${cl}" style="animation-delay:${dl}s"/>`;
+    front += `<rect x="${f1(x - 2.2)}" y="${f1(cy - 4)}" width="4.4" height="4" fill="#2e3a2e"/><ellipse cx="${f1(x)}" cy="${f1(cy + 4)}" rx="3.6" ry="5.6" fill="${c}" class="${cl}" style="animation-delay:${dl}s"/><ellipse cx="${f1(x - 1)}" cy="${f1(cy + 2)}" rx="1" ry="1.8" fill="#fff" opacity=".7"/>`;
+  }
+  // velvet bows at each hook
+  hooks.forEach(x => {
+    if (x < -10 || x > W + 10) return;
+    front += `<g transform="translate(${f1(x)} ${y0 + 2})">
+      <path d="M0 4 C-10 -12 -30 -8 -26 4 C-24 12 -8 10 0 4Z" fill="url(#bow)"/><path d="M0 4 C10 -12 30 -8 26 4 C24 12 8 10 0 4Z" fill="url(#bow)"/>
+      <path d="M-2 6 L-12 40 L-6 36 L-2 42Z" fill="#b8121f"/><path d="M2 6 L12 40 L6 36 L2 42Z" fill="#d11a26"/>
+      <path d="M-18 -2 C-14 -4 -8 0 -4 3" stroke="#ff8f8f" stroke-width="1.5" fill="none" opacity=".7"/>
+      <ellipse cx="0" cy="5" rx="5.5" ry="6" fill="#c3121e"/><ellipse cx="-1.5" cy="3" rx="1.6" ry="2" fill="#ff8f8f" opacity=".7"/></g>`;
   });
-  el.innerHTML = out;
+  return {h: H, svg: o + back + mid + front};
 }
-drawLights();
+
+function pine(x, base, h, opt){
+  const w = h * .58, tiers = opt.tiers || 5, dark = opt.dark || "#0d3b25", light = opt.light || "#17603a";
+  let o = `<rect x="${f1(x - h*.045)}" y="${f1(base - h*.09)}" width="${f1(h*.09)}" height="${f1(h*.11)}" fill="#4a2f1b"/>`;
+  const rows = [];
+  for (let t = 0; t < tiers; t++){
+    const top = base - h + t * h * .16, bot = base - h * .07 - (tiers - 1 - t) * h * .13, hw = w * (.18 + t * .82 / (tiers - 1)) / 2 + w * .06;
+    rows.push([top, bot, hw]);
+    // jagged branch edge
+    const teeth = 3 + t, Lp = [], Rp = [];
+    for (let k = 1; k <= teeth; k++){
+      const f = k / teeth, yy = top + (bot - top) * f, xx = hw * f, iy = yy - (bot - top) / teeth * .4;
+      Lp.push([x - xx * .78, iy], [x - xx, yy]);
+      Rp.push([x + xx * .78, iy], [x + xx, yy]);
+    }
+    const bottom = [];
+    for (let k = -3; k <= 3; k++) bottom.push([x + k * hw / 3.4, bot + (k % 2 ? h * .012 : h * .028)]);
+    const all = [[x, top], ...Lp, ...bottom, ...Rp.reverse()];
+    o += `<path d="M${all.map(([a, b]) => f1(a) + " " + f1(b)).join(" L")}Z" fill="${dark}"/>`;
+    o += `<path d="M${f1(x)} ${f1(top)} L${f1(x - hw*.9)} ${f1(bot)} L${f1(x - hw*.1)} ${f1(bot + h*.02)}Z" fill="${light}" opacity=".55"/>`;
+    if (opt.snow) o += `<path d="M${f1(x - hw*.95)} ${f1(bot - 1)} Q${f1(x - hw*.5)} ${f1(bot - h*.035)} ${f1(x)} ${f1(bot - h*.01)} Q${f1(x + hw*.5)} ${f1(bot - h*.04)} ${f1(x + hw*.95)} ${f1(bot - 1)} Q${f1(x)} ${f1(bot + h*.02)} ${f1(x - hw*.95)} ${f1(bot - 1)}Z" fill="url(#snowG)" opacity=".92"/>`;
+  }
+  if (opt.decorate){
+    rows.forEach(([top, bot, hw], t) => {
+      // light strand with bulbs
+      const y1 = top + (bot - top) * .45, y2 = top + (bot - top) * .8;
+      o += `<path d="M${f1(x - hw*.55)} ${f1(y1)} Q${f1(x)} ${f1(y2 + h*.03)} ${f1(x + hw*.8)} ${f1(y2 - h*.02)}" stroke="#2b2b1a" stroke-width="1" fill="none"/>`;
+      o += `<path d="M${f1(x - hw*.62)} ${f1(y1 + 4)} Q${f1(x)} ${f1(y2 + h*.06)} ${f1(x + hw*.75)} ${f1(y2 + 2)}" stroke="#e8c14a" stroke-width="${f1(h*.012)}" fill="none" opacity=".9"/>`;
+      for (let k = 0; k < 4 + t; k++){
+        const f = (k + .5) / (4 + t), xx = x - hw*.55 + f * hw * 1.35, yy = y1 + (y2 - y1) * f + Math.sin(f * Math.PI) * h * .03;
+        const c = bulbs[(k + t) % bulbs.length], dl = R(0, 1.5).toFixed(2), cl = (k + t) % 2 ? "tw" : "tw2";
+        o += `<circle cx="${f1(xx)}" cy="${f1(yy)}" r="${f1(h*.03)}" fill="${c}" opacity=".3" class="${cl}" style="animation-delay:${dl}s"/><circle cx="${f1(xx)}" cy="${f1(yy)}" r="${f1(h*.012)}" fill="${c}" class="${cl}" style="animation-delay:${dl}s"/>`;
+      }
+      for (let k = 0; k < 2 + t; k++){
+        const yy = top + (bot - top) * R(.55, .95), span = hw * ((yy - top) / (bot - top)) * .8, xx = x + R(-span, span), r = h * R(.022, .03), g = pick(balls);
+        o += `<circle cx="${f1(xx)}" cy="${f1(yy)}" r="${f1(r)}" fill="url(#${g})"/><circle cx="${f1(xx - r*.35)}" cy="${f1(yy - r*.35)}" r="${f1(r*.25)}" fill="#fff" opacity=".8"/>`;
+      }
+    });
+    const sy = base - h - h * .03, sr = h * .075;
+    o += `<circle cx="${f1(x)}" cy="${f1(sy)}" r="${f1(sr*3)}" fill="url(#glow)" class="slow"/><path d="${star(x, sy, sr, .42)}" fill="url(#gGold)"/>`;
+  }
+  return o;
+}
+
+function house(x, base, w, h){
+  const roof = h * .55, c = pick(["#3b2c4f","#46324a","#2f3550","#4b3a3a"]);
+  let o = `<rect x="${f1(x)}" y="${f1(base - h)}" width="${f1(w)}" height="${f1(h)}" fill="${c}"/>`;
+  o += `<rect x="${f1(x + w*.7)}" y="${f1(base - h - roof*.9)}" width="${f1(w*.12)}" height="${f1(roof*.6)}" fill="#2a2030"/>`;
+  o += `<path d="M${f1(x - w*.1)} ${f1(base - h)} L${f1(x + w/2)} ${f1(base - h - roof)} L${f1(x + w*1.1)} ${f1(base - h)}Z" fill="#e9effa"/>`;
+  o += `<path d="M${f1(x + w/2)} ${f1(base - h - roof)} L${f1(x + w*1.1)} ${f1(base - h)} L${f1(x + w*.6)} ${f1(base - h)}Z" fill="#b9c6e4"/>`;
+  const ww = w * .2, wh = h * .3;
+  [[.18, .3], [.62, .3]].forEach(([fx, fy]) => {
+    const wx = x + w * fx, wy = base - h + h * fy;
+    o += `<rect x="${f1(wx - ww)}" y="${f1(wy - wh)}" width="${f1(ww*3)}" height="${f1(wh*3)}" fill="url(#warm)" class="slow" style="animation-delay:${R(0,3).toFixed(2)}s"/>`;
+    o += `<rect x="${f1(wx)}" y="${f1(wy)}" width="${f1(ww)}" height="${f1(wh)}" fill="#ffcf6b"/><path d="M${f1(wx + ww/2)} ${f1(wy)}v${f1(wh)}M${f1(wx)} ${f1(wy + wh/2)}h${f1(ww)}" stroke="${c}" stroke-width="1.2"/>`;
+  });
+  o += `<rect x="${f1(x + w*.4)}" y="${f1(base - h*.45)}" width="${f1(w*.2)}" height="${f1(h*.45)}" fill="#7a2b22"/><circle cx="${f1(x + w*.5)}" cy="${f1(base - h*.35)}" r="${f1(w*.05)}" fill="#1f6b3a" stroke="#d8172b" stroke-width="1"/>`;
+  // roof-line lights
+  for (let k = 1; k < 6; k++){ const f = k / 6, lx = x - w*.1 + f * w * 1.2, ly = base - h + 3 - (f < .5 ? f : 1 - f) * 2 * roof * 0 ; o += `<circle cx="${f1(lx)}" cy="${f1(ly + 2)}" r="1.8" fill="${bulbs[(k + Math.round(x)) % bulbs.length]}" class="${k%2?'tw':'tw2'}" style="animation-delay:${R(0,1.4).toFixed(2)}s"/>`; }
+  return o;
+}
+
+function drawGround(W, H){
+  let o = defs;
+  const hz = H * .3;
+  // far snowy hills
+  o += `<path d="M0 ${f1(hz + 10)} Q${f1(W*.2)} ${f1(hz - 20)} ${f1(W*.45)} ${f1(hz + 4)} T${f1(W)} ${f1(hz - 6)} V${H} H0Z" fill="#8f9ccc" opacity=".55"/>`;
+  // distant pine line
+  for (let x = -10; x < W + 10; x += R(9, 16)) o += pine(x, hz + R(14, 26), R(22, 40), {tiers: 3, dark: "#1c2a52", light: "#2b3d6e", snow: true});
+  // village
+  const nH = Math.max(3, Math.round(W / 120));
+  for (let i = 0; i < nH; i++){
+    const w = R(34, 54), x = (i + .5) * W / nH - w / 2 + R(-14, 14);
+    if (Math.abs(x + w/2 - W/2) < W * .16) continue;
+    o += house(x, hz + R(40, 52), w, w * R(.62, .8));
+  }
+  // mid snow bank
+  o += `<path d="M0 ${f1(hz + 50)} Q${f1(W*.25)} ${f1(hz + 30)} ${f1(W*.5)} ${f1(hz + 48)} T${f1(W)} ${f1(hz + 40)} V${H} H0Z" fill="url(#snowG)"/>`;
+  // small snowy pines on the bank
+  for (let i = 0; i < Math.round(W / 70); i++){
+    const x = R(0, W); if (Math.abs(x - W/2) < W * .2) continue;
+    o += pine(x, hz + R(58, 74), R(40, 70), {tiers: 4, snow: true});
+  }
+  // big decorated trees at the edges
+  const big = Math.min(H * .95, 330, W * .5);
+  o += pine(W * .09, H * .9, big, {tiers: 6, decorate: true, snow: true});
+  o += pine(W * .91, H * .93, big * .92, {tiers: 6, decorate: true, snow: true});
+  if (W > 700) { o += pine(W * .24, H * .95, big * .62, {tiers: 5, decorate: true, snow: true}); o += pine(W * .77, H * .97, big * .58, {tiers: 5, decorate: true, snow: true}); }
+  // presents under the big trees
+  [[W * .09, H * .9], [W * .91, H * .93]].forEach(([tx, ty], j) => {
+    [[-.16, 34, "#c81d2b", "#f2c14e"], [.05, 26, "#2f6fd6", "#ffffff"], [.2, 30, "#f2c14e", "#c81d2b"]].forEach(([dx, s, c, rb], k) => {
+      const px = tx + dx * big - s / 2, py = ty - s * .75 + 8;
+      o += `<rect x="${f1(px)}" y="${f1(py)}" width="${s}" height="${f1(s*.75)}" rx="2" fill="${c}"/><rect x="${f1(px + s*.42)}" y="${f1(py)}" width="${f1(s*.16)}" height="${f1(s*.75)}" fill="${rb}"/><rect x="${f1(px)}" y="${f1(py + s*.3)}" width="${s}" height="${f1(s*.14)}" fill="${rb}"/>`;
+      o += `<path d="M${f1(px + s/2)} ${f1(py)} c-8 -8 -14 -2 -6 1 M${f1(px + s/2)} ${f1(py)} c8 -8 14 -2 6 1" stroke="${rb}" stroke-width="3" fill="none"/>`;
+    });
+  });
+  // foreground drifts with sparkle
+  o += `<path d="M0 ${f1(H*.86)} Q${f1(W*.3)} ${f1(H*.78)} ${f1(W*.55)} ${f1(H*.86)} T${f1(W)} ${f1(H*.82)} V${H} H0Z" fill="#ffffff"/>`;
+  o += `<path d="M0 ${f1(H*.94)} Q${f1(W*.35)} ${f1(H*.88)} ${f1(W*.7)} ${f1(H*.95)} T${f1(W)} ${f1(H*.92)} V${H} H0Z" fill="#dfe8fb"/>`;
+  for (let i = 0; i < Math.round(W / 14); i++) o += `<path d="${star(R(0, W), R(H*.84, H), R(1.5, 3), .2)}" fill="#fff" class="${i%2?'tw':'tw2'}" style="animation-delay:${R(0,2).toFixed(2)}s"/>`;
+  return o;
+}
+
+function drawScene(){
+  seed = 7;
+  const W = innerWidth, VH = innerHeight;
+  const sky = document.getElementById("sky"), ground = document.getElementById("ground"), deco = document.getElementById("deco");
+  sky.setAttribute("viewBox", `0 0 ${W} ${VH}`); sky.innerHTML = drawSky(W, VH);
+  const GH = Math.round(VH * .44); ground.setAttribute("viewBox", `0 0 ${W} ${GH}`); ground.innerHTML = drawGround(W, GH);
+  const d = drawDeco(W); deco.setAttribute("viewBox", `0 0 ${W} ${d.h}`); deco.innerHTML = d.svg;
+}
+drawScene();
 const snow = document.getElementById("snow"), sctx = snow.getContext("2d");
 let flakes = [], SW = 0, SH = 0;
 function sizeSnow(){ SW = snow.width = innerWidth; SH = snow.height = innerHeight; flakes = Array.from({length: Math.round(SW * SH / 9000)}, () => ({x:R(0,SW), y:R(0,SH), r:R(.8,3), s:R(.4,1.4), d:R(0,6)})); }
 sizeSnow();
-let srz; addEventListener("resize", () => { clearTimeout(srz); srz = setTimeout(() => { sizeSnow(); drawLights(); fitGround(); }, 150); });
+let srz; addEventListener("resize", () => { clearTimeout(srz); srz = setTimeout(() => { sizeSnow(); drawScene(); }, 150); });
 function fall(t){
   sctx.clearRect(0, 0, SW, SH); sctx.fillStyle = "rgba(255,255,255,.85)";
   for (const f of flakes){
