@@ -33,6 +33,7 @@ h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin
 #wrap.gone{transition:opacity .5s;opacity:0;pointer-events:none}
 .bits span{position:absolute;left:50%;top:55%;width:12px;height:18px;border-radius:2px}
 #intel{display:grid;justify-items:center;gap:28px}
+#intel.final{min-height:100%;align-content:center}
 .memo{position:relative;width:min(100%,560px);background:linear-gradient(170deg,var(--paper),var(--paper2));color:var(--ink);font:16px/1.6 "Special Elite","Courier New",monospace;padding:22px clamp(18px,5vw,34px) 26px;border-radius:4px;box-shadow:0 1px 0 #fff8 inset,0 24px 50px #0008,0 6px 0 #c8b58a}
 .cls{font:700 18px/1 "Stardos Stencil",Impact,sans-serif;text-align:center;color:var(--stamp);letter-spacing:.06em;padding:6px;border-block:2px solid var(--stamp)}
 .hd{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:18px 0 8px}
@@ -145,7 +146,7 @@ h1{text-shadow:0 2px 12px #000a}
   </div>
   <p class="redeem hide" id="redeem"></p>
   <p class="sample" id="sampleNote" hidden>Sample code, not a real card.</p>
-  <button class="again" id="again">Watch it again</button>
+  <button class="again" id="again" hidden>Watch it again</button>
 </section>
 
 <script>
@@ -576,9 +577,10 @@ async function reveal(){
   bits.innerHTML = "";
   $("intel").hidden = false;
   scrollTo(0, 0);
-  const rows = [...document.querySelectorAll(".r")], memo = $("memo");
-  const show = (el, kf, o) => { el.classList.remove("hide"); if (!still) el.animate(kf, o); };
-  if (still) { rows.concat([$("stamp"),$("plan"),$("note"),$("sig"),$("card"),$("redeem")]).forEach(e => e.classList.remove("hide")); return; }
+  const rows = [...document.querySelectorAll(".r")], memo = $("memo"), intel = $("intel");
+  const into = el => { try { el.scrollIntoView({behavior: "smooth", block: "nearest"}); } catch(e){} };
+  const show = (el, kf, o) => { el.classList.remove("hide"); if (!still) el.animate(kf, o); into(el); };
+  if (still) { rows.concat([$("stamp"),$("plan"),$("note"),$("sig"),$("card"),$("redeem")]).forEach(e => e.classList.remove("hide")); $("again").hidden = false; return; }
   rows.forEach(r => r.classList.add("hide"));
   memo.animate([{transform:"translateY(60px) rotate(2deg)", opacity:0},{transform:"none", opacity:1}], {duration:600, easing:"cubic-bezier(.2,.8,.3,1)"});
   await wait(700);
@@ -594,10 +596,13 @@ async function reveal(){
   show($("note"), [{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}], {duration:1600, easing:"linear"});
   await wait(1700);
   show($("sig"), [{opacity:0},{opacity:1}], {duration:400});
-  await wait(700);
-  show($("card"), [{transform:"translateY(80px) scale(.9)", opacity:0},{transform:"none", opacity:1}], {duration:650, easing:"cubic-bezier(.2,.8,.3,1)"});
+  await wait(3000);
+  // memo clears away, then the card gets the whole screen to itself
+  await memo.animate([{opacity:1, transform:"none"},{opacity:0, transform:"translateY(-40px) scale(.96)"}], {duration:550, easing:"ease-in", fill:"forwards"}).finished;
+  memo.hidden = true; intel.classList.add("final"); scrollTo(0, 0);
+  show($("card"), [{transform:"translateY(60px) scale(.9)", opacity:0},{transform:"none", opacity:1}], {duration:650, easing:"cubic-bezier(.2,.8,.3,1)"});
   show($("redeem"), [{opacity:0},{opacity:1}], {duration:600, delay:400});
-  setTimeout(() => $("card").scrollIntoView({behavior:"smooth", block:"center"}), 500);
+  $("again").hidden = false;
 }
 
 $("again").addEventListener("click", () => {
@@ -605,6 +610,8 @@ $("again").addEventListener("click", () => {
   bits.innerHTML = "";
   document.getElementById("lid").getAnimations().forEach(a => a.cancel());
   document.getElementById("body").getAnimations().forEach(a => a.cancel());
+  $("memo").getAnimations().forEach(a => a.cancel());
+  $("memo").hidden = false; $("intel").classList.remove("final"); $("again").hidden = true;
   $("intel").hidden = true; $("gift").hidden = false;
   done = false; setPower(0); phase = "scratch"; $("title").textContent = ""; moves = 0; drawWrap();
   last = performance.now(); requestAnimationFrame(tick);
