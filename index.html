@@ -58,6 +58,8 @@ h1{font:700 clamp(36px,9vw,52px)/1.05 "Stardos Stencil",Impact,sans-serif;margin
 .code output{font:700 clamp(17px,4.6vw,21px)/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:#ffffff14;border:1px dashed #ffffff55;border-radius:10px;padding:12px;flex:1 1 auto;text-align:center;user-select:all}
 .btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:0 18px;font:700 16px Archivo,sans-serif;cursor:pointer;background:var(--gold);color:#2a1d00;text-decoration:none;display:inline-grid;place-items:center}
 .btn:focus-visible,.again:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.declass{background:var(--stamp);color:#fff;font:700 22px/1 "Stardos Stencil",Impact,sans-serif;letter-spacing:.08em;min-height:54px;padding:0 32px;border-radius:8px;box-shadow:0 6px 18px #0009;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
 .redeem{text-align:center;margin:0;color:#e8eefc;font-size:15px;background:#0b0f2ae0;padding:8px 16px;border-radius:99px}
 .redeem a{color:var(--gold)}
 .sample{font-size:13px;color:#e8eefc;margin:-16px 0 0;text-align:center;background:#0b0f2ae0;padding:6px 14px;border-radius:99px}
@@ -138,15 +140,16 @@ h1{text-shadow:0 2px 12px #000a}
     <p class="sig hide" id="sig">Signed: <span class="redact"></span></p>
     <div class="cls">TOP SECRET</div>
   </article>
+  <button class="btn declass" id="declass" hidden>Declassify</button>
 
-  <div class="card hide" id="card">
+  <div class="card" id="card" hidden>
     <div><div class="amt">$50</div><div class="lbl">Amazon gift card</div></div>
     <div></div>
     <div class="code" id="codeRow"><output id="code"></output><button class="btn" id="copy">Copy</button></div>
   </div>
-  <p class="redeem hide" id="redeem"></p>
+  <p class="redeem" id="redeem" hidden></p>
   <p class="sample" id="sampleNote" hidden>Sample code, not a real card.</p>
-  <button class="again" id="again" hidden>Watch it again</button>
+  <button class="again" id="back" hidden>Read the memo again</button>
 </section>
 
 <script>
@@ -560,7 +563,6 @@ function fill(){
     a.href = REDEEM; a.textContent = "amazon.com/redeem"; a.rel = "noopener";
     red.append(a);
   }
-  $("sampleNote").hidden = !GIFT.sample;
 }
 fill();
 
@@ -577,46 +579,50 @@ async function reveal(){
   bits.innerHTML = "";
   $("intel").hidden = false;
   scrollTo(0, 0);
-  const rows = [...document.querySelectorAll(".r")], memo = $("memo"), intel = $("intel");
+  const rows = [...document.querySelectorAll(".r")], memo = $("memo");
   const into = el => { try { el.scrollIntoView({behavior: "smooth", block: "nearest"}); } catch(e){} };
   const show = (el, kf, o) => { el.classList.remove("hide"); if (!still) el.animate(kf, o); into(el); };
-  if (still) { rows.concat([$("stamp"),$("plan"),$("note"),$("sig"),$("card"),$("redeem")]).forEach(e => e.classList.remove("hide")); $("again").hidden = false; return; }
+  if (still) { rows.concat([$("stamp"),$("plan"),$("note"),$("sig")]).forEach(e => e.classList.remove("hide")); $("declass").hidden = false; return; }
   rows.forEach(r => r.classList.add("hide"));
   memo.animate([{transform:"translateY(60px) rotate(2deg)", opacity:0},{transform:"none", opacity:1}], {duration:600, easing:"cubic-bezier(.2,.8,.3,1)"});
-  await wait(700);
-  for (const r of rows) { show(r, [{opacity:0, transform:"translateX(-8px)"},{opacity:1, transform:"none"}], {duration:350}); await wait(r.dataset.w ? 420 : 650); }
-  await wait(250);
+  await wait(900);
+  for (const r of rows) { show(r, [{opacity:0, transform:"translateX(-8px)"},{opacity:1, transform:"none"}], {duration:400}); await wait(1500); }
   show($("stamp"), [{transform:"rotate(-14deg) scale(3)", opacity:0},{transform:"rotate(-14deg) scale(.92)", opacity:.95, offset:.75},{transform:"rotate(-14deg) scale(1)", opacity:.88}], {duration:320, easing:"ease-in"});
   await wait(260);
   memo.animate([{transform:"none"},{transform:"translate(3px,4px)"},{transform:"translate(-3px,-2px)"},{transform:"none"}], {duration:220});
   try { navigator.vibrate && navigator.vibrate(80); } catch(e){}
-  await wait(800);
-  show($("plan"), [{opacity:0, transform:"translateX(-8px)"},{opacity:1, transform:"none"}], {duration:350});
-  await wait(900);
-  show($("note"), [{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}], {duration:1600, easing:"linear"});
-  await wait(1700);
-  show($("sig"), [{opacity:0},{opacity:1}], {duration:400});
-  await wait(3000);
-  // memo clears away, then the card gets the whole screen to itself
-  await memo.animate([{opacity:1, transform:"none"},{opacity:0, transform:"translateY(-40px) scale(.96)"}], {duration:550, easing:"ease-in", fill:"forwards"}).finished;
-  memo.hidden = true; intel.classList.add("final"); scrollTo(0, 0);
-  show($("card"), [{transform:"translateY(60px) scale(.9)", opacity:0},{transform:"none", opacity:1}], {duration:650, easing:"cubic-bezier(.2,.8,.3,1)"});
-  show($("redeem"), [{opacity:0},{opacity:1}], {duration:600, delay:400});
-  $("again").hidden = false;
+  await wait(1600);
+  show($("plan"), [{opacity:0, transform:"translateX(-8px)"},{opacity:1, transform:"none"}], {duration:400});
+  await wait(1800);
+  show($("note"), [{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}], {duration:2400, easing:"linear"});
+  await wait(2800);
+  show($("sig"), [{opacity:0},{opacity:1}], {duration:500});
+  await wait(1000);
+  $("declass").hidden = false;
+  show($("declass"), [{opacity:0, transform:"translateY(12px)"},{opacity:1, transform:"none"}], {duration:500});
 }
-
-$("again").addEventListener("click", () => {
-  ["stamp","plan","note","sig","card","redeem"].forEach(id => $(id).classList.add("hide"));
-  bits.innerHTML = "";
-  document.getElementById("lid").getAnimations().forEach(a => a.cancel());
-  document.getElementById("body").getAnimations().forEach(a => a.cancel());
+// He reads the memo at his own pace, then taps Declassify to get the card on a screen by itself.
+function showCard(){
+  $("memo").hidden = true; $("declass").hidden = true;
+  $("intel").classList.add("final"); scrollTo(0, 0);
+  $("card").hidden = false; $("redeem").hidden = false; $("sampleNote").hidden = !GIFT.sample; $("back").hidden = false;
+  if (!still) {
+    $("card").animate([{transform:"translateY(60px) scale(.9)", opacity:0},{transform:"none", opacity:1}], {duration:650, easing:"cubic-bezier(.2,.8,.3,1)"});
+    $("redeem").animate([{opacity:0},{opacity:1}], {duration:600, delay:400, fill:"backwards"});
+  }
+}
+function showMemo(){
+  $("card").hidden = true; $("redeem").hidden = true; $("sampleNote").hidden = true; $("back").hidden = true;
+  $("intel").classList.remove("final");
   $("memo").getAnimations().forEach(a => a.cancel());
-  $("memo").hidden = false; $("intel").classList.remove("final"); $("again").hidden = true;
-  $("intel").hidden = true; $("gift").hidden = false;
-  done = false; setPower(0); phase = "scratch"; $("title").textContent = ""; moves = 0; drawWrap();
-  last = performance.now(); requestAnimationFrame(tick);
+  $("memo").hidden = false; $("declass").hidden = false;
   scrollTo(0, 0);
+}
+$("declass").addEventListener("click", async () => {
+  if (!still) { try { await $("memo").animate([{opacity:1, transform:"none"},{opacity:0, transform:"translateY(-40px) scale(.96)"}], {duration:450, easing:"ease-in", fill:"forwards"}).finished; } catch(e){} }
+  showCard();
 });
+$("back").addEventListener("click", showMemo);
 }
 </script>
 
